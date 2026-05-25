@@ -2,15 +2,12 @@ import React from "react";
 import './Auth.css'
 import { useContext,createContext,useState,useEffect } from "react";
 import { toast, ToastContainer } from 'react-toastify';
+import api from "../api/axios";
 
 const AuthContext=createContext();
 
-const FakeUsers=[
-    
-       { email:"anjali004@gmail.com",password:"Anj@123"},
-       { email:"anjalixyz@gmail.com",password:"anxyz12"},
-        {email:"limenzy220@gmail.com",password:"LzDev@123"},
-];
+
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
 
@@ -23,30 +20,44 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   
-  const login = (email, password) => {
-    const foundUser = FakeUsers.find(
-      (u) => u.email === email && u.password === password
-    );
+  const login = async (email, password) => {
+  try {
+    const res = await api.post("/login", { email, password });
 
-    if (foundUser) {
-      const userData = { email: foundUser.email };
+   const { user, token } = res.data || {};
 
-      setUser(userData);
-      localStorage.setItem("loggedInUser", JSON.stringify(userData));
+if (!user || !token) {
+  throw new Error("Invalid server response");
+}
 
-      toast.success("Login successful ");
-    } else {
-      toast.error("Invalid credentials ");
-    }
-  };
+    // store user + token
+    setUser(user);
+    localStorage.setItem("loggedInUser", JSON.stringify(user));
+    localStorage.setItem("token", token);
+
+    toast.success("Login successful");
+
+    return true; // important for redirect
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Invalid credentials");
+    return false;
+  }
+};
 
   
-  const logout = () => {
+  const logout = async () => {
+  try {
+    await api.post("/logout"); // optional (depends on backend)
+
     setUser(null);
     localStorage.removeItem("loggedInUser");
+    localStorage.removeItem("token");
 
     toast.info("Logged out successfully!");
-  };
+  } catch (error) {
+    toast.error("Logout failed");
+  }
+};
 
   return (
     <>

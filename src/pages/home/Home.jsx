@@ -1,95 +1,108 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./Home.css";
 import DefaultProducts from "../../components/ProductCard/DefaultProduct";
 import "bootstrap/dist/css/bootstrap.min.css";
-import axios from "axios";
+import api from "../../api/axios";
 import { toast } from "react-toastify";
+import { useAuth } from "../../Context/Auth";
 function Home() {
   const [showForm, setShowForm] = useState(false);
   const [products, setProducts] = useState([]);
+  const { user } = useAuth();
+const userRole = user?.role;
+
 
   const [formData, setFormData] = useState({
-  
     title: "",
     price: "",
     description: "",
-    images: "",
-    category: "1",
+    category: "",
   });
+
+  const [image, setImage] = useState(null);
+
+  // ✅ FETCH PRODUCTS (on load)
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const fetchProducts = () => {
+    api
+      .get("/products/getAllProducts")
+      .then((res) => {
+        setProducts(res.data.data);
+      })
+      .catch((err) => console.log(err));
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
 
+  // ✅ ADD PRODUCT
   const handleSubmit = (e) => {
-
-    // e.preventDefault();
-    // if (!formData.image.startsWith("http")) {
-    //   alert("Enter a valid image URL");
-    //   return;
-    // }
-    // const newProduct = {
-    //   ...formData, id: Date.now(), islocal: true,
-    // };
-
-    // setProducts([...products, newProduct]);
-
-    // setFormData({
-    //   title: "",
-    //   price: "",
-    //   category: "",
-    //   image: "",
-    //   description: "",
-    // });
-
-    // setShowForm(false);
     e.preventDefault();
-    if (!formData.image.startsWith("http")) {
-      alert("Enter a valid image URL");
-      return;
+
+    const data = new FormData();
+    data.append("title", formData.title);
+    data.append("price", formData.price);
+    data.append("description", formData.description);
+    data.append("category", formData.category);
+
+    if (image) {
+      data.append("image", image);
     }
- 
-  const product = {
-    title: formData.title,
-    price: formData.price,
-    description: formData.description,
-    categoryId:formData.category,
-    images: [formData.image],
- };
-axios.post('https://api.escuelajs.co/api/v1/products/', product)
-  .then(response => {console.log(response.data)
-    setProducts((prev)=>
-    [...prev,{...response.data,isLocal:true},
 
-    ]);
-    toast.success("Added successfully ✅");
-    setShowForm(false);
-  })
-  .catch((error)=>console.error("error adding product",error));
-  
+    api
+      .post("/products/createProduct", data)
+      .then((res) => {
+            console.log("created product:", res.data.data);
 
+        toast.success(res.data.message);
+console.log(res);
+    
+        setShowForm(false);
 
+        // ✅ REFRESH FROM BACKEND
+        fetchProducts();
 
+        // reset form
+        setFormData({
+          title: "",
+          price: "",
+          description: "",
+          category: "",
+        });
+        setImage(null);
+      })
+      .catch((error) => {
+    const msg = error.response?.data?.message || "Something went wrong";
+    toast.error(msg); 
+      });
   };
-  console.log(setProducts);
-
 
   return (
+    
     <div className="home-box">
 
-
+      {/* ADD BUTTON */}
+      {userRole==="admin"&& (
       <button
         className="add-button"
         onClick={() => setShowForm(true)}
       >
         + Add Product
       </button>
+      )}
 
+      {/* ✅ PASS PRODUCTS DIRECTLY */}
+      <DefaultProducts
+        products={products}
+        setProducts={setProducts}
+      />
 
-      <DefaultProducts extraProducts={products} setProducts={setProducts} />
-
-
+      {/* MODAL FORM */}
       {showForm && (
         <div className="modal d-block">
           <div className="modal-dialog modal-dialog-centered">
@@ -107,74 +120,57 @@ axios.post('https://api.escuelajs.co/api/v1/products/', product)
               <div className="modal-body">
                 <form onSubmit={handleSubmit}>
 
-                  <div className="mb-3">
-                    <label>Title</label>
-                    <input
-                      type="text"
-                      name="title"
-                      className="form-control"
-                      value={formData.title}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    name="title"
+                    className="form-control mb-2"
+                    placeholder="Title"
+                    value={formData.title}
+                    onChange={handleChange}
+                    required
+                  />
 
-                  <div className="mb-3">
-                    <label>Price</label>
-                    <input
-                      type="number"
-                      name="price"
-                      className="form-control"
-                      value={formData.price}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
+                  <input
+                    type="number"
+                    name="price"
+                    className="form-control mb-2"
+                    placeholder="Price"
+                    value={formData.price}
+                    onChange={handleChange}
+                    required
+                  />
 
-                  <div className="mb-3">
-                    <label>Category</label>
-                    <input
-                      type="text"
-                      name="category"
-                      className="form-control"
-                      value={formData.category}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    name="category"
+                    className="form-control mb-2"
+                    placeholder="Category"
+                    value={formData.category}
+                    onChange={handleChange}
+                    required
+                  />
 
-                  <div className="mb-3">
-                    <label>Image URL</label>
-                    <input
-                      type="text"
-                      name="image"
-                      className="form-control"
-                      placeholder="Enter image URL"
-                      value={formData.image}
-                      onChange={handleChange}
-                      required
-                    />
-                    <img
-                      src={formData.image}
-                      alt="preview"
-                      className="image-preview"
-                      onError={(e) => {
-                        e.target.src = "https://via.placeholder.com/150";
-                      }}
-                    />
+                  <input
+                    type="file"
+                    className="form-control mb-2"
+                    onChange={(e) => setImage(e.target.files[0])}
+                    required
+                  />
+                   {image && (
+              <img
+                src={URL.createObjectURL(image)}
+                alt="preview"
+                style={{ width: "100%", height: "150px", objectFit: "cover" }}
+              />
+            )}
 
-
-                  </div>
-
-                  <div className="mb-3">
-                    <label>Description</label>
-                    <textarea
-                      name="description"
-                      className="form-control"
-                      value={formData.description}
-                      onChange={handleChange}
-                    />
-                  </div>
+                  <textarea
+                    name="description"
+                    className="form-control mb-2"
+                    placeholder="Description"
+                    value={formData.description}
+                    onChange={handleChange}
+                  />
 
                   <button type="submit" className="btn btn-success w-100">
                     Save Product
@@ -187,7 +183,6 @@ axios.post('https://api.escuelajs.co/api/v1/products/', product)
           </div>
         </div>
       )}
-
     </div>
   );
 }

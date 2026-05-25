@@ -26,6 +26,12 @@ function Navbar() {
         <Link to="/">Home</Link>
         <Link to="/about">About</Link>
         <Link to="/contact">Contact</Link>
+        <Link to="/mylist"><div className="wishlist-image">
+          <img className="wish-logo" src="/images/wishlist.jpg" alt="" /></div></Link>
+        <Link to="/mycart">
+        <div className="cart-image"><img className="cart-logo" src="/images/prod-cart.png" alt="" /></div></Link>
+       
+
         <button onClick={handleLogout}>Logout</button>
       </div>
 
@@ -43,6 +49,8 @@ function Navbar() {
             <li><Link to="/" onClick={() => setOpen(false)}>Home</Link></li>
             <li><Link to="/about" onClick={() => setOpen(false)}>About</Link></li>
             <li><Link to="/contact" onClick={() => setOpen(false)}>Contact</Link></li>
+            <li><Link to="/" onClick={() => setOpen(false)}>wishList</Link></li>
+
             <li><button onClick={handleLogout}>Logout</button></li>
           </ul>
         )}

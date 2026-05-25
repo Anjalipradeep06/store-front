@@ -42,12 +42,46 @@
 }
 
 .card-image{
-    width: 300px;
-    height: 350px;
+    width: 235px;
+    height: 227px;
 }
 .card-image img{
     width: 100%;
     height: 100%;
+}
+.card-body{
+  padding: 3%;
+}
+.wish-btn {
+  background-color: #f8f9fa;
+  width: 45px;
+}
+
+.wishlist-image{
+  width: 32px;
+  height: 30px;
+}
+.wish-logo{
+  width: 100%;
+  height: 100%;
+}
+.cart-btn{
+  background-color: #f8f9fa;
+  width: 45px;
+}
+.cart-image{
+  width: 32px;
+  height: 30px;
+}
+.cart-logo{
+  width: 100%;
+  height: 100%;
+}
+.adding{
+  display:  flex;
+  gap: 25px;
+  justify-content: center;
+  padding-top: 5%;
 }
 @media (max-width: 330px) {
   .sec-part {
